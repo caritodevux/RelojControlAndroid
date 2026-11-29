@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.relojcontrolandroid.data.FakeMarcajeRepository
+import com.example.relojcontrolandroid.data.FirebaseMarcajeRepository
 import com.example.relojcontrolandroid.data.Servicios
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -35,12 +36,26 @@ fun formatearFechaHora(millis: Long): String =
     formatearHora(millis) + " - " + formatoFecha.format(Date(millis))
 
 /**
- * Ayuda de pruebas: una pulsación larga sobre el logo cambia el escenario simulado
- * (error de login, tótem que rechaza, sin conexión, etc.) para ver cada estado de la UI.
- * Solo funciona con [FakeMarcajeRepository]; se puede eliminar al conectar la lógica real.
+ * Ayuda de pruebas (pulsación larga sobre el logo):
+ * - Con datos de prueba: cambia el escenario simulado (error de login, tótem que rechaza, sin conexión, etc.).
+ * - Con Firebase: conecta o desconecta el tótem virtual, para ver el estado "Sin respuesta del tótem".
+ * Se puede eliminar al terminar las pruebas.
  */
 fun Context.alternarEscenarioDemo() {
-    val fake = Servicios.repositorio as? FakeMarcajeRepository ?: return
-    val escenario = fake.siguienteEscenario()
-    Toast.makeText(this, "Escenario de prueba: " + escenario.descripcion, Toast.LENGTH_SHORT).show()
+    when (val repositorio = Servicios.repositorio) {
+        is FakeMarcajeRepository -> {
+            val escenario = repositorio.siguienteEscenario()
+            Toast.makeText(this, "Escenario de prueba: " + escenario.descripcion, Toast.LENGTH_SHORT).show()
+        }
+        is FirebaseMarcajeRepository -> {
+            val desconectado = repositorio.alternarDesconexionTotem()
+            val texto = if (desconectado) {
+                "Tótem simulado desconectado: el próximo marcaje no tendrá respuesta"
+            } else {
+                "Tótem simulado conectado"
+            }
+            Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()
+        }
+        else -> Unit
+    }
 }
