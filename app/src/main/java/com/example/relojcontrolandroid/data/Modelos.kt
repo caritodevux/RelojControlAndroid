@@ -1,7 +1,10 @@
 package com.example.relojcontrolandroid.data
 
-/** Tipo de marcaje que registra el trabajador. */
-enum class TipoMarcaje { ENTRADA, SALIDA }
+/**
+ * El tipo de marcaje es el mismo que usa el tótem de Nicolas (paquete totem):
+ * así no hay que convertirlo entre la interfaz y el protocolo.
+ */
+typealias TipoMarcaje = com.example.relojcontrolandroid.totem.TipoMarcaje
 
 /** Un registro del historial. [fechaHoraMillis] es la hora del marcaje en milisegundos (epoch). */
 data class Marcaje(
@@ -21,10 +24,22 @@ sealed class ResultadoLogin {
 
 /** Resultado de intentar registrar una entrada o una salida. */
 sealed class ResultadoMarcaje {
-    data class Exito(val marcaje: Marcaje) : ResultadoMarcaje()
-    /** El tótem (simulado) respondió ERROR. */
-    object RechazadoPorTotem : ResultadoMarcaje()
-    /** No se pudo guardar en el almacenamiento (Firestore). */
+    /**
+     * [observaciones] son avisos de marcaciones faltantes (por ejemplo, la salida de ayer):
+     * la pantalla debe mostrarlos al trabajador.
+     */
+    data class Exito(
+        val marcaje: Marcaje,
+        val observaciones: List<String> = emptyList()
+    ) : ResultadoMarcaje()
+
+    /**
+     * El tótem respondió ERROR (duplicado, secuencia, ocupado, sin respuesta...).
+     * [mensaje] es el texto para el trabajador; si es null se usa el mensaje genérico.
+     */
+    data class RechazadoPorTotem(val mensaje: String? = null) : ResultadoMarcaje()
+
+    /** No se pudo guardar en el almacenamiento (Firebase). */
     object ErrorAlGuardar : ResultadoMarcaje()
     object SinConexion : ResultadoMarcaje()
 }

@@ -1,5 +1,6 @@
 package com.example.relojcontrolandroid.data
 
+import android.app.Activity
 import android.os.Handler
 import android.os.Looper
 import java.util.Calendar
@@ -46,7 +47,7 @@ class FakeMarcajeRepository : MarcajeRepository {
         return escenario
     }
 
-    override fun iniciarSesion(callback: (ResultadoLogin) -> Unit) {
+    override fun iniciarSesion(activity: Activity, callback: (ResultadoLogin) -> Unit) {
         handler.postDelayed({
             val resultado: ResultadoLogin = when (escenario) {
                 EscenarioDemo.LOGIN_ERROR -> { escenario = EscenarioDemo.NORMAL; ResultadoLogin.Error }
@@ -78,7 +79,7 @@ class FakeMarcajeRepository : MarcajeRepository {
     override fun marcar(tipo: TipoMarcaje, callback: (ResultadoMarcaje) -> Unit) {
         handler.postDelayed({
             val resultado: ResultadoMarcaje = when (escenario) {
-                EscenarioDemo.RECHAZO_TOTEM -> { escenario = EscenarioDemo.NORMAL; ResultadoMarcaje.RechazadoPorTotem }
+                EscenarioDemo.RECHAZO_TOTEM -> { escenario = EscenarioDemo.NORMAL; ResultadoMarcaje.RechazadoPorTotem() }
                 EscenarioDemo.ERROR_AL_GUARDAR -> { escenario = EscenarioDemo.NORMAL; ResultadoMarcaje.ErrorAlGuardar }
                 EscenarioDemo.SIN_CONEXION -> { escenario = EscenarioDemo.NORMAL; ResultadoMarcaje.SinConexion }
                 else -> {

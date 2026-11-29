@@ -44,7 +44,7 @@ class InicioActivity : AppCompatActivity() {
 
     private fun iniciarSesion() {
         mostrarCargando(true)
-        Servicios.repositorio.iniciarSesion { resultado ->
+        Servicios.repositorio.iniciarSesion(this) { resultado ->
             if (isFinishing || isDestroyed) return@iniciarSesion
             mostrarCargando(false)
             when (resultado) {

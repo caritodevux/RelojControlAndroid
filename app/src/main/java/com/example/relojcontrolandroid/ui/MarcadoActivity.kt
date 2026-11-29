@@ -27,6 +27,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import java.util.Calendar
 
 /** Estados visuales de la tarjeta del tótem simulado. */
 enum class EstadoTotem { INACTIVO, ENVIANDO, OK, ERROR }
@@ -128,11 +129,12 @@ class MarcadoActivity : AppCompatActivity() {
                     mostrarHistorial()
                     val texto = if (tipo == TipoMarcaje.ENTRADA) R.string.marcaje_entrada_ok else R.string.marcaje_salida_ok
                     mostrarMensaje(getString(texto, formatearHora(resultado.marcaje.fechaHoraMillis)), null)
+                    if (resultado.observaciones.isNotEmpty()) mostrarObservaciones(resultado.observaciones)
                 }
-                ResultadoMarcaje.RechazadoPorTotem -> {
+                is ResultadoMarcaje.RechazadoPorTotem -> {
                     mostrarEstadoTotem(EstadoTotem.ERROR)
                     actualizarBotones()
-                    mostrarMensaje(getString(R.string.marcaje_rechazado), null)
+                    mostrarMensaje(resultado.mensaje ?: getString(R.string.marcaje_rechazado), null)
                 }
                 ResultadoMarcaje.ErrorAlGuardar -> {
                     mostrarEstadoTotem(EstadoTotem.INACTIVO)
@@ -150,14 +152,34 @@ class MarcadoActivity : AppCompatActivity() {
     }
 
     /**
-     * Entrada solo si el último marcaje no fue una entrada; Salida solo si fue una entrada.
+     * Sigue las reglas del tótem (ReglasMarcaje): la secuencia se reinicia cada día y solo se
+     * bloquea repetir el mismo tipo de marcaje el mismo día. Si no hay marcajes de hoy, ambos
+     * botones están disponibles (una marcación faltante queda como observación, no como bloqueo).
      * Mientras se envía o no hay conexión, ambos botones quedan desactivados.
      */
     private fun actualizarBotones() {
-        val ultimo = marcajes.firstOrNull()?.tipo
+        val ultimo = marcajes.firstOrNull()
+        val ultimoEsDeHoy = ultimo != null && esDeHoy(ultimo.fechaHoraMillis)
         val libre = !enviando && !sinConexion
-        btnEntrada.isEnabled = libre && ultimo != TipoMarcaje.ENTRADA
-        btnSalida.isEnabled = libre && ultimo == TipoMarcaje.ENTRADA
+        btnEntrada.isEnabled = libre && !(ultimoEsDeHoy && ultimo?.tipo == TipoMarcaje.ENTRADA)
+        btnSalida.isEnabled = libre && !(ultimoEsDeHoy && ultimo?.tipo == TipoMarcaje.SALIDA)
+    }
+
+    private fun esDeHoy(millis: Long): Boolean {
+        val dia = Calendar.getInstance()
+        dia.timeInMillis = millis
+        val hoy = Calendar.getInstance()
+        return dia.get(Calendar.YEAR) == hoy.get(Calendar.YEAR) &&
+            dia.get(Calendar.DAY_OF_YEAR) == hoy.get(Calendar.DAY_OF_YEAR)
+    }
+
+    /** Avisos de marcaciones faltantes (por ejemplo, la salida de ayer que no se registró). */
+    private fun mostrarObservaciones(mensajes: List<String>) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.observaciones_titulo)
+            .setMessage(mensajes.joinToString("\n\n"))
+            .setPositiveButton(R.string.entendido, null)
+            .show()
     }
 
     private fun reintentarConexion() {

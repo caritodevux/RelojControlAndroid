@@ -2,12 +2,16 @@ package com.example.relojcontrolandroid.data
 
 /**
  * Punto único donde se elige la implementación de [MarcajeRepository].
- *
- * Hoy usa [FakeMarcajeRepository] (datos simulados para probar la interfaz).
- * Para conectar la lógica real: `Servicios.repositorio = MiRepositorioFirebase()`
- * (por ejemplo, en una clase Application o al inicio de InicioActivity).
  */
 object Servicios {
+
+    /**
+     * true  = Firebase real (login con Google + Realtime Database).
+     * false = datos de prueba sin conexión, con escenarios de error (pulsación larga del logo).
+     */
+    const val USAR_FIREBASE = true
+
     @Volatile
-    var repositorio: MarcajeRepository = FakeMarcajeRepository()
+    var repositorio: MarcajeRepository =
+        if (USAR_FIREBASE) FirebaseMarcajeRepository() else FakeMarcajeRepository()
 }
