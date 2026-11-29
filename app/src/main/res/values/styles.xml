@@ -1,0 +1,8 @@
+<resources>
+    <!-- Indicador de progreso circular que se muestra dentro del botón "Inicia sesión" -->
+    <style name="Widget.RelojControl.ProgressBoton" parent="Widget.Material3.CircularProgressIndicator">
+        <item name="indicatorSize">20dp</item>
+        <item name="trackThickness">2dp</item>
+        <item name="indicatorColor">@color/rc_on_surface_disabled</item>
+    </style>
+</resources>

@@ -1,3 +1,53 @@
 <resources>
-    <string name="app_name">RelojControlAndroid</string>
+    <string name="app_name">Reloj Control</string>
+
+    <!-- Inicio de sesión -->
+    <string name="login_instruccion">Inicia sesión con tu cuenta</string>
+    <string name="login_boton">Inicia sesión</string>
+    <string name="login_error">No se pudo iniciar sesión</string>
+    <string name="dialogo_cuenta_titulo">Cuenta no asociada</string>
+    <string name="dialogo_cuenta_mensaje">Tu cuenta no está asociada a un número de empleado. Contacta a tu organización.</string>
+    <string name="entendido">Entendido</string>
+
+    <!-- Pantalla principal -->
+    <string name="saludo_formato">Hola, %1$s</string>
+    <string name="numero_empleado_formato">N.º de empleado: %1$s</string>
+    <string name="subtitulo_marcar">Selecciona si quieres marcar entrada o salida</string>
+    <string name="boton_entrada">Entrada</string>
+    <string name="boton_salida">Salida</string>
+    <string name="sin_conexion">Sin conexión a internet</string>
+
+    <!-- Tótem simulado -->
+    <string name="totem_titulo">Tótem (simulado)</string>
+    <string name="totem_chip">Simulado, sin hardware</string>
+    <string name="totem_inactivo">Sin enviar</string>
+    <string name="totem_enviando">Enviando...</string>
+    <string name="totem_ok">Marcaje aceptado</string>
+    <string name="totem_error">Marcaje rechazado</string>
+
+    <!-- Mensajes de marcaje -->
+    <string name="marcaje_entrada_ok">Entrada registrada %1$s</string>
+    <string name="marcaje_salida_ok">Salida registrada %1$s</string>
+    <string name="marcaje_rechazado">El tótem rechazó el marcaje (simulado)</string>
+    <string name="marcaje_error_guardar">No se pudo guardar el marcaje</string>
+    <string name="reintentar">Reintentar</string>
+
+    <!-- Historial -->
+    <string name="historial_titulo">Historial</string>
+    <string name="historial_vacio">Aún no tienes marcajes</string>
+    <string name="historial_error">No se pudo cargar el historial</string>
+    <string name="tipo_entrada">Entrada</string>
+    <string name="tipo_salida">Salida</string>
+
+    <!-- Cerrar sesión -->
+    <string name="dialogo_cerrar_titulo">¿Cerrar sesión?</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+
+    <!-- Accesibilidad -->
+    <string name="cd_logo">Logo de Reloj Control</string>
+    <string name="cd_cuenta">Cuenta y cerrar sesión</string>
+    <string name="cd_historial">Historial de marcajes</string>
+    <string name="cd_sin_conexion">Sin conexión</string>
+    <string name="cd_error">Error</string>
 </resources>
