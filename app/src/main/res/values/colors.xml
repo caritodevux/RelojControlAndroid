@@ -2,4 +2,39 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta base (Coolors): azul noche, azul pizarra, gris y naranja -->
+    <color name="rc_azul_noche">#FF2D3142</color>
+    <color name="rc_azul_pizarra">#FF4F5D75</color>
+    <color name="rc_gris">#FFBFC0C0</color>
+    <color name="rc_naranja">#FFEF8354</color>
+
+    <!-- Roles Material 3: mismos valores que la colección "Tema Reloj" de Figma -->
+    <color name="rc_primary">#FF4F5D75</color>
+    <color name="rc_on_primary">#FFFFFFFF</color>
+    <color name="rc_secondary_container">#FFDCDFE6</color>
+    <color name="rc_on_secondary_container">#FF2D3142</color>
+    <color name="rc_tertiary">#FFEF8354</color>
+    <color name="rc_tertiary_container">#FFFFDBCC</color>
+    <color name="rc_on_tertiary_container">#FF3B1202</color>
+    <color name="rc_surface">#FFFFFFFF</color>
+    <color name="rc_surface_container_high">#FFECEDF0</color>
+    <color name="rc_on_surface">#FF2D3142</color>
+    <color name="rc_on_surface_variant">#FF4F5D75</color>
+    <color name="rc_outline">#FF7D8391</color>
+    <color name="rc_outline_variant">#FFBFC0C0</color>
+    <color name="rc_inverse_surface">#FF2D3142</color>
+    <color name="rc_inverse_on_surface">#FFF4F4F6</color>
+    <color name="rc_inverse_primary">#FFFFB59B</color>
+    <color name="rc_error">#FFBA1A1A</color>
+    <color name="rc_on_error">#FFFFFFFF</color>
+    <color name="rc_error_container">#FFFFDAD6</color>
+    <color name="rc_on_error_container">#FF410002</color>
+
+    <!-- Colores personalizados: estado OK del tótem simulado -->
+    <color name="rc_exito_container">#FFC8EFCF</color>
+    <color name="rc_on_exito_container">#FF0F3B1D</color>
+
+    <!-- On Surface al 38 %: contenido de elementos deshabilitados -->
+    <color name="rc_on_surface_disabled">#612D3142</color>
 </resources>
