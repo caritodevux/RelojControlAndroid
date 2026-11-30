@@ -6,7 +6,7 @@ package com.example.relojcontrolandroid.data
 object Servicios {
 
     /**
-     * true  = Firebase real (login con Google + Realtime Database).
+     * true  = Firebase real (login con Google + Cloud Firestore).
      * false = datos de prueba sin conexión, con escenarios de error (pulsación larga del logo).
      */
     const val USAR_FIREBASE = true

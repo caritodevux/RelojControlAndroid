@@ -64,21 +64,14 @@ para conectar Firebase y el tótem simulado hay que implementar esa interfaz y a
 Con una pulsación larga sobre el logo se cambia el escenario de prueba para ver cada estado (error de login, tótem que rechaza, sin conexión, etc.).
 No se compiló fuera de Android Studio: verificar el build antes de entregar.
 
-**Firebase y tótem (29/11/2026):** `GoogleAuthManager` hace el login con Google (Credential Manager + Firebase Auth) y los datos van a **Realtime Database**
-(`usuarios/<uid>/asistencias/<id>`). Nicolas implementó en `totem/` el protocolo App–Tótem, `TotemVirtual`, `ReglasMarcaje` y `ServicioMarcaje`.
+**Firebase y tótem (29/11/2026):** `GoogleAuthManager` hace el login con Google (Credential Manager + Firebase Auth) y los datos van a **Cloud Firestore**
+(`usuarios/<uid>/marcajes/<id>`; ver `docs/backend-firestore.md`). Nicolas implementó en `totem/` el protocolo App–Tótem, `TotemVirtual`, `ReglasMarcaje` y `ServicioMarcaje`.
 La UI los usa a través de `data/FirebaseMarcajeRepository` (se elige con `Servicios.USAR_FIREBASE`): `ServicioMarcaje` consulta el último marcaje, envía `MARCA` al tótem virtual
-y, si responde OK, guarda en Firebase con sus observaciones. El número de empleado se lee de `usuarios/<uid>/numeroEmpleado` (formato `EMP-XXXX`); sin ese dato, el login muestra «Cuenta no asociada».
+y, si responde OK, guarda en Firebase con sus observaciones. El número de empleado se lee de la tabla fija `empleados/<correo>` (campo `numeroEmpleado`, formato `EMP-XXXX`, llenada a mano en la consola); sin ese dato, el login muestra «Cuenta no asociada».
 Reglas de la UI: la secuencia se reinicia cada día; solo se bloquea repetir el mismo tipo el mismo día. Las marcaciones faltantes se muestran como aviso al marcar.
-Pendientes: decidir Realtime Database o Cloud Firestore (la ficha y un comentario de `RepositorioMarcajes` mencionan Firestore), revisar reglas de seguridad en la consola,
-y definir si el tiempo de espera del tótem virtual con Firebase (6 s) se mantiene frente a los 3 s del protocolo.
+Decidido (30/11/2026): base de datos única Cloud Firestore; reglas en `firestore.rules`; tiempo de espera del tótem 3 s (igual que el protocolo); sin internet el marcaje se rechaza.
 
-**Código previo (`master` original):** versión con Bluetooth directo y sin Firebase. Sigue en el proyecto (`MainActivity`, `ResultadoMarcajeActivity`) pero ya no es la pantalla de entrada.
-
-- `MainActivity.kt`: campo de ID editable (con valor por defecto), botón de conexión Bluetooth, botón de marcar con confirmación, envío de la trama `MARCA:<id>\n` por RFCOMM.
-- `ResultadoMarcajeActivity.kt`: muestra siempre «solicitud enviada». No existe estado de error.
-- No hay pantalla de login ni de historial, ni dependencias de Firebase.
-- Layouts: `Button`, `EditText` y `TextView` planos, con colores y textos escritos a mano.
-- Problema: `AndroidManifest.xml` usa `Theme.AppCompat.DayNight.DarkActionBar`, así que el tema Material 3 definido en `themes.xml` no se aplica. Debe usarse `@style/Theme.RelojControlAndroid`.
+**Código previo:** `MainActivity`, `ResultadoMarcajeActivity` y `FirebaseManager` (versión con Bluetooth directo) se eliminaron el 30/11/2026. Lo útil de la conexión Bluetooth quedó en `docs/referencia-bluetooth.md`.
 - Build: AGP 9.5.1, compileSdk/targetSdk 37, minSdk 24, Java 11. Antes de cambiar versiones, comprobar compatibilidad con el Android Studio del laboratorio.
 
 ## 7. Diseño de interfaz (Figma: "Reloj control")
@@ -110,7 +103,7 @@ Pendiente:
 - [ ] Reemplazar el logo provisional (`ic_logo_placeholder.xml`) por el logo real.
 - [x] Conectar Firebase y el tótem virtual: `FirebaseMarcajeRepository` (login con Google, historial, guardado y reglas de marcaje de `totem/`).
 - [ ] Agregar a Figma el aviso de «marcación faltante» y actualizar «Sin marcajes» (ahora ambos botones quedan activos si no hay marcajes de hoy).
-- [ ] Definir con Nicolas el orden tótem → guardado (afecta qué muestra la tarjeta cuando falla el guardado).
+- [x] Definir con Nicolas el orden tótem → guardado: consulta → tótem → guardado (ver `docs/backend-firestore.md`).
 - [ ] Si se usa el botón oficial de Google, revisar los lineamientos de marca.
 - [ ] Quitar la ayuda de pruebas (pulsación larga del logo) antes de la entrega final, si se prefiere.
 
@@ -125,5 +118,5 @@ Pendiente:
 ## 10. Por definir
 
 - Formato exacto de comandos y respuestas del protocolo Bluetooth (responsable: Nicolas). No inventarlo desde la UI.
-- Estructura de las colecciones de Firestore y reglas de seguridad (responsable: Nicolas).
+- [x] Estructura de las colecciones de Firestore y reglas de seguridad: `docs/backend-firestore.md` y `firestore.rules`.
 - Cronograma corregido (ambos).
