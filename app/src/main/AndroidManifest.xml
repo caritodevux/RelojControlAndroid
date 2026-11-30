@@ -2,19 +2,6 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Compatibilidad con Android 11 o anteriores -->
-    <uses-permission
-        android:name="android.permission.BLUETOOTH"
-        android:maxSdkVersion="30" />
-
-    <uses-permission
-        android:name="android.permission.BLUETOOTH_ADMIN"
-        android:maxSdkVersion="30" />
-
-    <!-- Android 12 o superior -->
-    <uses-permission
-        android:name="android.permission.BLUETOOTH_CONNECT" />
-
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -36,16 +23,6 @@
         <!-- Pantalla principal: marcar entrada o salida e historial -->
         <activity
             android:name=".ui.MarcadoActivity"
-            android:exported="false" />
-
-        <!-- Pantallas anteriores (versión con Bluetooth directo). Se pueden eliminar cuando
-             la lógica de comunicación se mueva a la nueva estructura. -->
-        <activity
-            android:name=".MainActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ResultadoMarcajeActivity"
             android:exported="false" />
 
     </application>
