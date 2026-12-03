@@ -14,9 +14,10 @@ data class Marcaje(
 /**
  * Dónde se guardan y consultan los marcajes.
  *
- * Usa callbacks porque Firestore responde de forma asíncrona. Hoy existe la versión
- * en memoria; al migrar a Firestore se agrega otra implementación de esta interfaz
- * y el tótem virtual y el servicio de marcaje no cambian.
+ * Usa callbacks porque Firestore responde de forma asíncrona. La app usa la
+ * implementación sobre Cloud Firestore (AlmacenFirestore, dentro de
+ * data/FirebaseMarcajeRepository.kt); los tests usan una versión en memoria.
+ * El tótem virtual y el servicio de marcaje no dependen de cuál se use.
  */
 interface RepositorioMarcajes {
 
