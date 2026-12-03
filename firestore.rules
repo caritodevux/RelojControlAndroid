@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Reglas de Cloud Firestore para RelojControl.
+// Publicar en: consola de Firebase > Firestore Database > Reglas (pegar todo y "Publicar").
+//
+// - Cada trabajador solo lee su ficha en "empleados" y solo lee y crea SUS marcajes.
+// - Nadie puede editar ni borrar un marcaje desde la app.
+// - La tabla "empleados" solo se modifica desde la consola (la consola no pasa por estas reglas).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conSesion() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function correoDeLaSesion() {
+      return request.auth.token.email.lower();
+    }
+
+    // Tabla fija correo -> número de empleado. El id del documento es el correo en minúsculas.
+    match /empleados/{correo} {
+      allow read: if conSesion() && correoDeLaSesion() == correo;
+      allow write: if false;
+    }
+
+    match /usuarios/{uid}/marcajes/{marcajeId} {
+      allow read: if conSesion() && request.auth.uid == uid;
+
+      allow create: if conSesion() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+             'idEmpleado', 'correo', 'tipo', 'instante',
+             'fecha', 'hora', 'observaciones', 'registradoEn'
+           ])
+        // Solo puede marcar con SU número de empleado (no por otra persona).
+        && request.resource.data.idEmpleado ==
+           get(/databases/$(database)/documents/empleados/$(correoDeLaSesion())).data.numeroEmpleado
+        && request.resource.data.correo.lower() == correoDeLaSesion()
+        && request.resource.data.tipo in ['E', 'S']
+        && request.resource.data.instante is int
+        && request.resource.data.observaciones is list
+        // La hora de registro la pone el servidor, no el teléfono.
+        && request.resource.data.registradoEn == request.time;
+
+      // Los registros de asistencia no se editan ni se borran.
+      allow update, delete: if false;
+    }
+
+    // Todo lo demás queda cerrado.
+  }
+}

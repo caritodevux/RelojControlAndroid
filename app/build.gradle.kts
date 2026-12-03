@@ -52,8 +52,8 @@ dependencies {
     // Autenticación
     implementation("com.google.firebase:firebase-auth")
 
-    // Base de datos en tiempo real
-    implementation("com.google.firebase:firebase-database")
+    // Base de datos: Cloud Firestore
+    implementation("com.google.firebase:firebase-firestore")
 
     // Bibliotecas para iniciar sesión con Google
     implementation("androidx.credentials:credentials:1.3.0")

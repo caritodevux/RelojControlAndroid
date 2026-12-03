@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "5305077045",
+    "firebase_url": "https://relojcontrolfirebase-default-rtdb.firebaseio.com",
     "project_id": "relojcontrolfirebase",
     "storage_bucket": "relojcontrolfirebase.firebasestorage.app"
   },
@@ -13,6 +14,14 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "5305077045-00rdh5rgq0eskvg9bngu0l5b5bi456ir.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.relojcontrolandroid",
+            "certificate_hash": "b4349708d610bb05d66fbe2f081c465eef1e66d4"
+          }
+        },
         {
           "client_id": "5305077045-21rhshnee6rmbiakjmidsunufj2brdqj.apps.googleusercontent.com",
           "client_type": 1,
