@@ -176,6 +176,7 @@ cuenta inicia sesión.
 | --- | --- |
 | [correo de prueba n] | `EMP-1042` |
 | [correo de prueba c] | `EMP-1043` |
+
 Las contraseñas no se publican en el repositorio: se entregan por separado. Si el docente quiere
 probar con su propia cuenta, hay que agregar su correo a `empleados` **antes** de la revisión.
 
