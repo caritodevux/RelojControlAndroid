@@ -94,7 +94,7 @@ marcaje no cambian. Notas de la conexión Bluetooth de la versión anterior en
 La app lo deja claro en pantalla: la tarjeta «Tótem (simulado)» muestra el estado de la
 comunicación y la etiqueta «Simulado, sin hardware».
 
-![Flujo previsto del reloj control](docs/flujo-previsto.png)
+Revisar en docs/flujo-previsto.png
 
 Con hardware real solo cambia el canal: una clase `CanalBluetooth` que implemente `CanalTotem`
 reemplaza al tótem simulado. La app, el protocolo y Firestore siguen igual.
@@ -103,7 +103,8 @@ reemplaza al tótem simulado. La app, el protocolo y Firestore siguen igual.
 
 La app tiene dos pantallas: **inicio de sesión** (`InicioActivity`) y **principal**
 (`MarcadoActivity`), que reúne los botones de marcaje, el estado del tótem simulado y el
-historial. Diseño de todos los estados: [enlace al archivo de Figma].
+historial. Diseño de todos los estados: [Enlace a Figma: https://www.figma.com/design/8yF3q8BoahM8vQwDeJOWb3/Reloj-control?node-id=0-1&t=QjHxCTSibs0kAhfU-1
+].
 
 ### Estado del tótem simulado (tarjeta «Tótem (simulado)»)
 
@@ -182,33 +183,79 @@ probar con su propia cuenta, hay que agregar su correo a `empleados` **antes** d
 
 ## Pruebas funcionales
 
-Dispositivo de prueba: [emulador o modelo de celular], Android [versión]. Fecha: [dd/mm/2026].
-Marcar cada resultado con cumple o falla solo después de ejecutar el caso.
+### Entorno y criterio de evaluación
 
-**Pruebas automáticas** (lógica del tótem, sin emulador): `./gradlew test` → [resultado, por
-ejemplo «N pruebas, 0 fallos»].
+Las pruebas manuales se documentan con los videos de evidencia indicados en esta sección. Los videos muestran la aplicación Android funcionando con autenticación de Google/Firebase y el **tótem virtual**; no se utiliza un Arduino físico.
 
-| N.º | Caso | Pasos | Resultado esperado | Resultado |
-| --- | --- | --- | --- | --- |
-| 1 | Inicio de sesión correcto | Tocar «Iniciar sesión» y elegir una cuenta registrada | Pantalla principal con nombre y número de empleado | [ ] |
-| 2 | Cuenta sin número asociado | Iniciar sesión con una cuenta que no está en `empleados` | Diálogo «Cuenta no asociada» y sesión cerrada | [ ] |
-| 3 | Inicio de sesión sin internet | Activar modo avión e intentar iniciar sesión | «Sin conexión a internet» + Reintentar | [ ] |
-| 4 | Inicio de sesión cancelado o fallido | Cerrar el selector de cuentas sin elegir una | «No se pudo iniciar sesión» + Reintentar | [ ] |
-| 5 | Marcar entrada | Tocar «Entrada» con conexión | Tótem «Enviando...» → «Marcaje aceptado»; aviso «Entrada registrada»; aparece en el historial | [ ] |
-| 6 | Marcar salida | Tocar «Salida» después de una entrada | Igual que el caso 5, con tipo Salida | [ ] |
-| 7 | Marcaje rechazado por el tótem | [Repetir el mismo marcaje inmediatamente — confirmar con Nicolas la regla exacta de duplicado] | Tótem «Marcaje rechazado»; aviso «El tótem rechazó el marcaje (simulado)»; no se guarda | [ ] |
-| 8 | Marcación faltante (una) | [Marcar entrada habiendo dejado sin salida el día anterior] | Marcaje aceptado + diálogo «Marcación faltante» | [ ] |
-| 9 | Marcación faltante (dos avisos) | [Marcar salida con una entrada del mismo día sin registrar y una salida anterior faltante] | Diálogo con los dos avisos | [ ] |
-| 10 | Marcar sin internet | Modo avión y tocar «Entrada» | Fila «Sin conexión a internet»; no se guarda nada | [ ] |
-| 11 | Error al guardar | [Provocar un rechazo de las reglas, por ejemplo con una cuenta sin permiso] | «No se pudo guardar el marcaje» + Reintentar; no aparece en el historial | [ ] |
-| 12 | Historial vacío | Iniciar sesión con una cuenta sin marcajes | «Aún no tienes marcajes» | [ ] |
-| 13 | Error al cargar el historial | [Modo avión al abrir la pantalla principal] | «No se pudo cargar el historial» + Reintentar | [ ] |
-| 14 | Persistencia | Marcar, cerrar la app y volver a abrirla | El marcaje sigue en el historial y en la consola de Firestore | [ ] |
-| 15 | Aislamiento de registros | Iniciar sesión con dos cuentas distintas | Cada una ve solo sus propios marcajes | [ ] |
-| 16 | Cerrar sesión | Tocar el ícono de cuenta → «Cerrar sesión» | Diálogo de confirmación; al confirmar vuelve al inicio de sesión | [ ] |
+La configuración actual del proyecto tiene `Servicios.USAR_FIREBASE = true`. Por eso, los escenarios de `FakeMarcajeRepository` están implementados en el código, pero no quedan seleccionados en la ejecución normal. No deben considerarse pruebas manuales ejecutadas solo por existir en ese repositorio.
 
-Evidencia: capturas y video en [carpeta `docs/evidencias/` o enlace].
-Enlace a Figma: https://www.figma.com/design/8yF3q8BoahM8vQwDeJOWb3/Reloj-control?node-id=0-1&t=QjHxCTSibs0kAhfU-1
+Estados utilizados en la tabla:
+
+- **Evidenciado en video:** el video muestra el comportamiento esperado del caso.
+- **Parcial:** el video muestra parte del escenario, pero no todos los resultados que exige el caso.
+- **Cubierto en JVM:** existe una prueba unitaria de la lógica; no demuestra por sí sola el comportamiento visual de Android ni la integración real con Firebase.
+- **Pendiente:** falta evidencia de ejecución suficiente.
+
+### Evidencias en video
+
+| ID | Archivo de evidencia | Qué demuestra |
+| --- | --- | --- |
+| E1 | [01-asociar-cuenta-acceso-marcaje.mov](docs/evidencias/01-asociar-cuenta-acceso-marcaje.mov) | Asociación de una cuenta con un número de empleado en Firestore, inicio de sesión y acceso a la pantalla principal. También muestra el estado visual de error del tótem virtual tras simular su desconexión. |
+| E2 | [02-historial-vacio-marcajes-wifi.webm](docs/evidencias/02-historial-vacio-marcajes-wifi.webm) | Historial inicialmente vacío; marcaje de entrada y salida aceptados y añadidos al historial; desconexión/reconexión del tótem simulado; intento posterior sin respuesta del tótem; confirmación y cierre de sesión. |
+| E3 | [03-marcar-modo-avion.webm](docs/evidencias/03-marcar-modo-avion.webm) | Activación del modo avión, aviso de «Sin conexión a internet» en el acceso y, con la sesión iniciada, aviso de falta de conexión y botones de Entrada/Salida deshabilitados. No muestra un marcaje completado sin conexión. |
+| E4 | [04-acceso-entrada-salida-sin-internet.webm](docs/evidencias/04-acceso-entrada-salida-sin-internet.webm) | Desactivación y recuperación de la conectividad del dispositivo, autenticación posterior y marcajes de entrada/salida aceptados. También muestra un intento posterior que termina sin respuesta del tótem virtual. |
+| E5 | [05-cuenta-ingresada-no-asociada.webm](docs/evidencias/05-cuenta-ingresada-no-asociada.webm) | Selección de una cuenta Google existente en el dispositivo que no está asociada a un número de empleado; se muestra el diálogo «Cuenta no asociada» y no se permite entrar a la pantalla principal. |
+
+### Evidencias audiovisuales
+
+Los videos de las pruebas funcionales se encuentran disponibles en:
+
+[Ver evidencias de pruebas funcionales (OneDrive)](https://inacapmailcl-my.sharepoint.com/:f:/g/personal/carolina_rehbein_inacapmail_cl/IgCEA03spSQnRbC0Gs-wKUbOARj8ZIcC3GGeACOAEB6NydM?e=Zoe5fm)
+
+Para conocer el detalle de cada grabación, consultar
+`docs/evidencias/LEEME.txt`.
+
+### Casos de prueba manuales y cobertura automatizada
+
+| N.º | Caso | Evidencia / cobertura | Estado de la revisión |
+| ---: | --- | --- | --- |
+| 1 | Inicio de sesión correcto | E1 y E4 muestran el acceso a la pantalla principal con el nombre y número de empleado. | **Evidenciado en video** |
+| 2 | Cuenta sin número asociado | E5 muestra el diálogo «Cuenta no asociada» y el bloqueo del acceso. | **Evidenciado en video** |
+| 3 | Inicio de sesión sin internet | E3 muestra el modo avión y el mensaje «Sin conexión a internet» con opción de reintentar durante el acceso. | **Evidenciado en video** |
+| 4 | Inicio de sesión cancelado o fallido | No hay video de cancelación del selector ni de un fallo general de autenticación. `FakeMarcajeRepository` contempla `LOGIN_ERROR`, pero la configuración actual selecciona Firebase. | **Pendiente** |
+| 5 | Marcar entrada | E2 y E4 muestran «Marcaje aceptado», el aviso de entrada registrada y la entrada incorporada al historial. | **Evidenciado en video** |
+| 6 | Marcar salida | E2 y E4 muestran «Marcaje aceptado», el aviso de salida registrada y la salida incorporada al historial. | **Evidenciado en video** |
+| 7 | Marcaje rechazado por el tótem | E1, E2 y E4 muestran la tarjeta roja después de una desconexión simulada y el aviso de que el tótem no respondió. `TotemVirtualTest` también prueba el rechazo de duplicados y el timeout. Los videos demuestran principalmente un **timeout por desconexión**, no una respuesta explícita `ERR|...|DUPLICADO`. | **Parcial** |
+| 8 | Marcación faltante (una) | `TotemVirtualTest`: `salidaSinEntradaSePermiteYDejaConstancia()` y `olvidoLaSalidaAyerYMarcaEntradaHoy()`. Verifican la observación asociada al marcaje; falta evidencia visual del diálogo en Android. | **Cubierto en JVM** |
+| 9 | Marcación faltante (dos avisos) | `TotemVirtualTest`: `olvidoSalidaAyerYEntradaHoyDejaDosObservaciones()`. Verifica que se generen las dos observaciones; falta evidencia visual del diálogo en Android. | **Cubierto en JVM** |
+| 10 | Marcar sin internet | E3 muestra el estado sin conexión y los botones de marcaje deshabilitados. No se observa un toque efectivo en Entrada/Salida mientras están deshabilitados ni una verificación explícita posterior del historial sin cambios. | **Parcial** |
+| 11 | Error al guardar | `TotemVirtualTest`: `siFallaElGuardadoNoEsExito()` simula un repositorio cuyo guardado falla y verifica que el servicio no informe éxito. Falta probar el mensaje visual y un fallo real de escritura en Firestore. | **Cubierto en JVM; UI pendiente** |
+| 12 | Historial vacío | E2 muestra «Aún no tienes marcajes» antes de registrar la entrada. | **Evidenciado en video** |
+| 13 | Error al cargar el historial | Existe el escenario `HISTORIAL_ERROR` en `FakeMarcajeRepository`, pero no hay video de ese estado y el repositorio fake no está seleccionado con `USAR_FIREBASE = true`. | **Pendiente** |
+| 14 | Persistencia | E1, E2 y E4 muestran registros en el historial durante la sesión. No se documentó cerrar completamente la aplicación, volver a abrirla y comprobar que los registros persisten en Firestore. | **Parcial** |
+| 15 | Aislamiento de registros | Existen reglas en `firestore.rules` para restringir los registros por usuario autenticado, pero no se aportó una prueba con dos cuentas que compruebe que cada una ve únicamente sus marcajes. | **Pendiente de validación** |
+| 16 | Cerrar sesión | E2 muestra el diálogo de confirmación y el retorno a la pantalla de inicio de sesión. | **Evidenciado en video** |
+
+### Pruebas automáticas de lógica (JVM, sin emulador)
+
+Ejecutar desde la raíz del proyecto:
+
+```bash
+./gradlew test
+```
+
+En el código se identifican **26 métodos de prueba JUnit**:
+
+- `ProtocoloTotemTest.kt` (**10 pruebas**): construcción y lectura de comandos, validación de formatos, lectura de respuestas válidas/malformadas y numeración correlativa.
+- `TotemVirtualTest.kt` (**16 pruebas**): flujo normal de entrada/salida, duplicados, secuencias y marcaciones faltantes, secuencia independiente por empleado, tótem ocupado, desconexión/timeout, error de guardado y validación del protocolo.
+
+Estas pruebas se ejecutan en la JVM y usan un planificador y repositorio en memoria. No requieren emulador ni hardware, pero **no sustituyen** las pruebas de interfaz Android ni prueban por sí solas la integración real con Firebase/Firestore.
+
+**Resultado de ejecución:** pendiente de ejecutar y registrar. No se debe informar «26 pruebas, 0 fallos» hasta ejecutar el comando y verificar el resultado. Registrar aquí la salida real, por ejemplo: `26 tests, 0 failures`.
+
+### Observación sobre los escenarios de demostración
+
+`FakeMarcajeRepository.kt` contiene nueve escenarios: `NORMAL`, `LOGIN_ERROR`, `LOGIN_SIN_CONEXION`, `CUENTA_SIN_NUMERO`, `RECHAZO_TOTEM`, `ERROR_AL_GUARDAR`, `SIN_CONEXION`, `HISTORIAL_ERROR` e `HISTORIAL_VACIO`. La clase documenta que se puede avanzar entre escenarios con una pulsación larga del logo. Sin embargo, mientras `USAR_FIREBASE = true`, la aplicación selecciona `FirebaseMarcajeRepository`; por tanto, esos nueve escenarios del repositorio fake no están activos en la configuración actual.
 
 ## Aportes del equipo
 
